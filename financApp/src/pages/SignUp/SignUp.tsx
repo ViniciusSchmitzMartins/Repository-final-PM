@@ -1,8 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import styled from "styled-components";
 
 function SignUp() {
-  // Estados dos campos do formulário
+  const navigate = useNavigate();
+
+  // Estados para armazenar os valores dos campos
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -10,141 +13,160 @@ function SignUp() {
 
   // Estados de controle
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const navigate = useNavigate();
-
-  // Função para validar os dados
+  // Validação simples dos campos
   function validateForm() {
     if (name.trim().length < 3) {
       setError("O nome deve ter pelo menos 3 caracteres.");
       return false;
     }
-
     if (!email.includes("@")) {
       setError("Digite um e-mail válido.");
       return false;
     }
-
     if (password.length < 6) {
       setError("A senha deve ter pelo menos 6 caracteres.");
       return false;
     }
-
     if (password !== confirmPassword) {
       setError("As senhas não coincidem.");
       return false;
     }
-
-    setError(""); 
+    setError("");
     return true;
   }
 
- 
-  async function handleSubmit(e: React.FormEvent) {
+  // Ao enviar o formulário
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-
-   
     if (!validateForm()) return;
 
     setLoading(true);
-    setSuccess("");
 
- 
+    // Simula cadastro (normalmente aqui iria uma chamada à API)
     setTimeout(() => {
       setLoading(false);
-      setSuccess("Cadastro realizado com sucesso!");
-      
-      setTimeout(() => navigate("/login"), 2000);
+      alert("Cadastro realizado com sucesso!");
+      navigate("/login");
     }, 1500);
   }
 
-
-  const formInvalid =
-    !name || !email || !password || !confirmPassword || loading;
-
   return (
-    <div style={styles.container}>
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <h2>Crie sua conta</h2>
+    <Container>
+      <Logo
+        src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+        alt="Logo"
+      />
 
-        <input
+      <Form onSubmit={handleSubmit}>
+        <Input
           type="text"
           placeholder="Nome completo"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          style={styles.input}
         />
-
-        <input
+        <Input
           type="email"
-          placeholder="E-mail"
+          placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
         />
-
-        <input
+        <Input
           type="password"
           placeholder="Senha"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
         />
-
-        <input
+        <Input
           type="password"
           placeholder="Confirmar senha"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          style={styles.input}
         />
 
-        
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        {success && <p style={{ color: "green" }}>{success}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
 
-        <button type="submit" disabled={formInvalid} style={styles.button}>
+        <Button type="submit" disabled={loading}>
           {loading ? "Cadastrando..." : "Cadastrar"}
-        </button>
-      </form>
-    </div>
+        </Button>
+
+        <SmallText onClick={() => navigate("/login")}>
+          Já tem uma conta? Acesse!
+        </SmallText>
+      </Form>
+    </Container>
   );
 }
 
-
-const styles = {
-  container: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    height: "100vh",
-    backgroundColor: "#f5f5f5",
-  },
-  form: {
-    backgroundColor: "#fff",
-    padding: "20px",
-    borderRadius: "10px",
-    boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-    width: "300px",
-    display: "flex",
-    flexDirection: "column" as const,
-    gap: "10px",
-  },
-  input: {
-    padding: "10px",
-    border: "1px solid #ccc",
-    borderRadius: "5px",
-  },
-  button: {
-    padding: "10px",
-    border: "none",
-    borderRadius: "5px",
-    backgroundColor: "#4CAF50",
-    color: "white",
-    cursor: "pointer",
-  },
-};
-
 export default SignUp;
+
+// ====================== ESTILOS ======================
+const Container = styled.div`
+  background-color: #f3f6ff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+`;
+
+const Logo = styled.img`
+  width: 120px;
+  margin-bottom: 30px;
+`;
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 280px;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+`;
+
+const Button = styled.button`
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: #3b4ce0;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+
+  &:disabled {
+    background-color: #aaa;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: #2f3dc0;
+  }
+`;
+
+const ErrorText = styled.p`
+  color: red;
+  font-size: 13px;
+  text-align: center;
+`;
+
+const SmallText = styled.p`
+  margin-top: 10px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
